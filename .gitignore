@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+example/
+**/fixtures-real/
+*.log
+.DS_Store
+docs/INTERVIEW_NOTES.md
