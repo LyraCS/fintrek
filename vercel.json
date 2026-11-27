@@ -3,7 +3,7 @@
   "outputDirectory": "apps/web/dist",
   "functions": {
     "api/index.mjs": {
-      "includeFiles": "apps/api/prisma/schema.prisma"
+      "includeFiles": "{apps/api/prisma/schema.prisma,node_modules/.prisma/client/**}"
     }
   },
   "rewrites": [

@@ -68902,8 +68902,33 @@ var import_express6 = __toESM(require_express2(), 1);
 var import_multer = __toESM(require_multer(), 1);
 
 // apps/api/src/import/textLines.ts
-import { PDFParse, PasswordException } from "pdf-parse";
+var PasswordException = class extends Error {
+  constructor(message = "Password required or invalid") {
+    super(message);
+    this.name = "PasswordException";
+  }
+};
+function isPasswordException(error62) {
+  return error62 instanceof PasswordException || error62 instanceof Error && error62.name === "PasswordException";
+}
+function ensurePdfGlobals() {
+  const g = globalThis;
+  if (typeof g.DOMMatrix === "undefined") {
+    g.DOMMatrix = class DOMMatrix {
+    };
+  }
+  if (typeof g.ImageData === "undefined") {
+    g.ImageData = class ImageData {
+    };
+  }
+  if (typeof g.Path2D === "undefined") {
+    g.Path2D = class Path2D {
+    };
+  }
+}
 async function extractLines(input2) {
+  ensurePdfGlobals();
+  const { PDFParse } = await import("pdf-parse");
   const parser = new PDFParse({
     data: input2.data,
     ...input2.password ? { password: input2.password } : {}
@@ -69242,7 +69267,7 @@ importsRouter.post("/parse", parseLimiter, readUpload, async (req, res) => {
   try {
     extracted = await new BcaSpikeExtractor().extract({ data: file2.buffer, password });
   } catch (error62) {
-    if (error62 instanceof PasswordException) {
+    if (isPasswordException(error62)) {
       const code = password ? "PDF_PASSWORD_INVALID" : "PDF_PASSWORD_REQUIRED";
       logParseFailure(error62, code);
       throw new HttpError(

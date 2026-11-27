@@ -1,13 +1,37 @@
-import { PDFParse, PasswordException } from 'pdf-parse';
 import type { RawLine } from './StatementExtractor.js';
 
-export { PasswordException };
+/** Matches pdf-parse's PasswordException without eagerly importing pdfjs-dist at startup. */
+export class PasswordException extends Error {
+  constructor(message = 'Password required or invalid') {
+    super(message);
+    this.name = 'PasswordException';
+  }
+}
 
-/** Extract plain text per page. The password is only passed into the parser. */
+export function isPasswordException(error: unknown): boolean {
+  return error instanceof PasswordException || (error instanceof Error && error.name === 'PasswordException');
+}
+
+function ensurePdfGlobals(): void {
+  const g = globalThis as Record<string, unknown>;
+  if (typeof g.DOMMatrix === 'undefined') {
+    g.DOMMatrix = class DOMMatrix {};
+  }
+  if (typeof g.ImageData === 'undefined') {
+    g.ImageData = class ImageData {};
+  }
+  if (typeof g.Path2D === 'undefined') {
+    g.Path2D = class Path2D {};
+  }
+}
+
+/** Extract plain text per page. Lazy-loads pdf-parse so non-import routes stay fast and safe on serverless. */
 export async function extractLines(input: {
   data: Buffer;
   password?: string;
 }): Promise<RawLine[]> {
+  ensurePdfGlobals();
+  const { PDFParse } = await import('pdf-parse');
   const parser = new PDFParse({
     data: input.data,
     ...(input.password ? { password: input.password } : {}),

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { summarizeStatementBuffer } from '../src/import/aggregateSummary.js';
-import { PasswordException } from '../src/import/textLines.js';
+import { isPasswordException } from '../src/import/textLines.js';
 
 /**
  * Local-only real-statement verification.
@@ -47,7 +47,7 @@ try {
   const summary = await summarizeStatementBuffer(data, password);
   console.log(JSON.stringify(summary, null, 2));
 } catch (error) {
-  if (error instanceof PasswordException) {
+  if (isPasswordException(error)) {
     console.error(password ? 'ERROR: PDF_PASSWORD_WRONG' : 'ERROR: PDF_PASSWORD_REQUIRED');
     process.exit(1);
   }

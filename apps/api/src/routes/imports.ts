@@ -15,7 +15,7 @@ import {
 import { prisma } from '../db.js';
 import { BcaSpikeExtractor } from '../import/bcaSpikeExtractor.js';
 import { sampleStatement } from '../import/sampleStatement.js';
-import { PasswordException } from '../import/textLines.js';
+import { isPasswordException } from '../import/textLines.js';
 import { requireAuth, type AuthedRequest } from '../middleware/auth.js';
 import { HttpError } from '../middleware/error.js';
 import { validateBody } from '../middleware/validate.js';
@@ -126,7 +126,7 @@ importsRouter.post('/parse', parseLimiter, readUpload, async (req, res) => {
   try {
     extracted = await new BcaSpikeExtractor().extract({ data: file.buffer, password });
   } catch (error) {
-    if (error instanceof PasswordException) {
+    if (isPasswordException(error)) {
       const code = password ? 'PDF_PASSWORD_INVALID' : 'PDF_PASSWORD_REQUIRED';
       logParseFailure(error, code);
       throw new HttpError(
