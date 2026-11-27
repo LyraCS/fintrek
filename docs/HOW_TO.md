@@ -87,7 +87,7 @@ up to date and all three CHECK constraints exist there.
 `npm run typecheck`, `npm test`, `npm run build:web`. The env values there are
 placeholders; CI does not connect to Neon.
 
-## Deployment (Neon prod + Render + Vercel)
+## Deployment (Neon prod + Vercel all-in-one)
 
 ### 1. Neon (Production database branch)
 1. In the Neon console, create a separate **`production`** branch (keep `dev` separate).
@@ -98,19 +98,14 @@ placeholders; CI does not connect to Neon.
    DATABASE_URL="<PROD_DATABASE_URL>" npm run db:seed   # optional: public demo account
    ```
 
-### 2. Render (Express API)
-Create a **Web Service** connected to `https://github.com/LyraCS/fintrek.git`:
-- **Runtime:** Node (`>=22.3.0`)
-- **Build Command:** `npm ci && npm run db:generate`
-- **Start Command:** `npm run start:api`
-- **Health Check Path:** `/api/health`
-- **Environment Variables:**
-  - `NODE_ENV` = `production`
-  - `DATABASE_URL` = `<Neon production connection string>`
+### 2. Vercel (Frontend + Serverless API)
+Import `https://github.com/LyraCS/fintrek.git` in Vercel:
+- `vercel.json` automatically configures:
+  - **Build Command:** `npm run db:generate && npm run build:web`
+  - **Output Directory:** `apps/web/dist`
+  - **Serverless API entry:** `api/index.ts` (handles `/api/*` same-origin)
+- Add **Environment Variables** in Vercel Project Settings → Environment Variables:
+  - `DATABASE_URL` = `<Neon production pooled connection string>`
   - `JWT_SECRET` = `<random 32+ char secret>`
   - `CORS_ORIGIN` = `https://<your-vercel-domain>.vercel.app`
-
-### 3. Vercel (React + Vite web app)
-Import `https://github.com/LyraCS/fintrack.git` in Vercel:
-- `vercel.json` sets `buildCommand` (`npm run build:web`), `outputDirectory` (`apps/web/dist`), SPA fallback, and `/api/:path*` rewrite.
-- Before deploying (or if your Render URL differs), update the `/api/:path*` destination in `vercel.json` from `https://fintrack-api.onrender.com/api/:path*` to your actual Render service URL so `httpOnly` + `sameSite: lax` cookies stay same-origin.
+- Redeploy after adding environment variables. Note: Vercel Hobby caps request bodies at **4.5 MB** and in-memory rate limits reset across cold starts.

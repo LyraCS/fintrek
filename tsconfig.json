@@ -11,6 +11,7 @@
     "lib": ["ES2022"]
   },
   "include": [
+    "api/**/*.ts",
     "apps/api/src/**/*.ts",
     "apps/api/scripts/**/*.ts",
     "apps/api/prisma/seed.ts",
