@@ -8,4 +8,3 @@ example/
 *.log
 .DS_Store
 docs/INTERVIEW_NOTES.md
-api/index.mjs
