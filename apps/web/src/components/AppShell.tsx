@@ -46,17 +46,16 @@ export function AppShell() {
 
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <NavLink to="/" className="text-lg font-semibold tracking-tight text-ink">
+          <NavLink to={user ? '/' : '/login'} className="text-lg font-semibold tracking-tight text-ink">
             Fintrack
           </NavLink>
           <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {LINKS.map((link) =>
-              user || link.to === '/' ? (
+            {user &&
+              LINKS.map((link) => (
                 <NavLink key={link.to} to={link.to} end={link.end} className={navClass}>
                   {link.label}
                 </NavLink>
-              ) : null,
-            )}
+              ))}
             {user ? (
               <Button
                 variant="secondary"
@@ -68,9 +67,14 @@ export function AppShell() {
                 Keluar
               </Button>
             ) : (
-              <NavLink to="/login" className={navClass}>
-                Masuk
-              </NavLink>
+              <>
+                <NavLink to="/login" className={navClass}>
+                  Masuk
+                </NavLink>
+                <NavLink to="/register" className={navClass}>
+                  Daftar
+                </NavLink>
+              </>
             )}
           </nav>
         </div>
