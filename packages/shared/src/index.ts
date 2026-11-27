@@ -47,7 +47,7 @@ export const amountSchema = z
   .string()
   .regex(/^\d+$/, 'Amount must be whole rupiah')
   .transform((value) => BigInt(value))
-  .refine((value) => value > 0n, 'Amount must be positive');
+  .refine((value) => value > BigInt(0), 'Amount must be positive');
 
 export const nonNegativeAmountSchema = z
   .string()
@@ -228,9 +228,9 @@ export const statementSummaryInputSchema = z.object({
   month: monthSchema,
   openingBalance: nonNegativeAmountSchema,
   closingBalance: nonNegativeAmountSchema,
-  creditTotal: nonNegativeAmountSchema.default(0n),
+  creditTotal: nonNegativeAmountSchema.default(BigInt(0)),
   creditCount: z.number().int().nonnegative().default(0),
-  debitTotal: nonNegativeAmountSchema.default(0n),
+  debitTotal: nonNegativeAmountSchema.default(BigInt(0)),
   debitCount: z.number().int().nonnegative().default(0),
 });
 

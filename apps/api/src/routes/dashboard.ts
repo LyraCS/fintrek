@@ -29,10 +29,10 @@ dashboardRouter.get('/summary', validateQuery(dashboardMonthQuerySchema), async 
     _sum: { amount: true },
   });
 
-  let income = 0n;
-  let expense = 0n;
+  let income = BigInt(0);
+  let expense = BigInt(0);
   for (const group of groups) {
-    const sum = group._sum.amount ?? 0n;
+    const sum = group._sum.amount ?? BigInt(0);
     if (group.type === 'INCOME') income = sum;
     else if (group.type === 'EXPENSE') expense = sum;
   }
@@ -73,13 +73,14 @@ dashboardRouter.get('/categories', validateQuery(dashboardMonthQuerySchema), asy
   ]);
 
   const categoryById = new Map(categories.map((c) => [c.id, c]));
-  const totalExpense = groups.reduce((acc, g) => acc + (g._sum.amount ?? 0n), 0n);
+  const totalExpense = groups.reduce((acc, g) => acc + (g._sum.amount ?? BigInt(0)), BigInt(0));
 
   const items = groups
     .map((group) => {
-      const total = group._sum.amount ?? 0n;
+      const total = group._sum.amount ?? BigInt(0);
       const category = group.categoryId ? categoryById.get(group.categoryId) : undefined;
-      const percent = totalExpense > 0n ? Math.round(Number((total * 100n) / totalExpense)) : 0;
+      const percent =
+        totalExpense > BigInt(0) ? Math.round(Number((total * BigInt(100)) / totalExpense)) : 0;
       return {
         categoryId: group.categoryId,
         categoryName: category?.name ?? 'Tanpa kategori',

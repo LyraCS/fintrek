@@ -53,14 +53,15 @@ export async function getBudgetProgress(
   const spentByCategory = new Map<string, bigint>();
   for (const group of spentGroups) {
     if (group.categoryId) {
-      spentByCategory.set(group.categoryId, group._sum.amount ?? 0n);
+      spentByCategory.set(group.categoryId, group._sum.amount ?? BigInt(0));
     }
   }
 
   return budgets.map((budget) => {
-    const spent = spentByCategory.get(budget.categoryId) ?? 0n;
+    const spent = spentByCategory.get(budget.categoryId) ?? BigInt(0);
     const remaining = budget.amount - spent;
-    const percent = budget.amount > 0n ? Math.round(Number((spent * 100n) / budget.amount)) : 0;
+    const percent =
+      budget.amount > BigInt(0) ? Math.round(Number((spent * BigInt(100)) / budget.amount)) : 0;
     return {
       id: budget.id,
       categoryId: budget.categoryId,

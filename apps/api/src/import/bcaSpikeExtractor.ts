@@ -33,7 +33,7 @@ function toRupiah(token: string): Money | null {
   const cents = Number(match[2]);
   const base = BigInt(match[1]);
   return {
-    value: cents >= 50 ? base + 1n : base,
+    value: cents >= 50 ? base + BigInt(1) : base,
     nonZeroDecimals: cents !== 0,
     hasComma,
   };
@@ -260,8 +260,8 @@ export class BcaSpikeExtractor implements StatementExtractor {
         message: 'Reconciliation skipped: opening or closing balance not found.',
       });
     } else {
-      let credits = 0n;
-      let debits = 0n;
+      let credits = BigInt(0);
+      let debits = BigInt(0);
       for (const row of usable) {
         if (row.amount === null) continue;
         if (row.direction === 'CR') credits += row.amount;

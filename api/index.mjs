@@ -65397,7 +65397,7 @@ var idSchema = external_exports.string().uuid();
 var accountTypeSchema = external_exports.enum(["BANK", "EWALLET", "CASH"]);
 var categoryKindSchema = external_exports.enum(["INCOME", "EXPENSE"]);
 var transactionTypeSchema = external_exports.enum(["INCOME", "EXPENSE", "TRANSFER"]);
-var amountSchema = external_exports.string().regex(/^\d+$/, "Amount must be whole rupiah").transform((value) => BigInt(value)).refine((value) => value > 0n, "Amount must be positive");
+var amountSchema = external_exports.string().regex(/^\d+$/, "Amount must be whole rupiah").transform((value) => BigInt(value)).refine((value) => value > BigInt(0), "Amount must be positive");
 var nonNegativeAmountSchema = external_exports.string().regex(/^\d+$/, "Amount must be non-negative whole rupiah").transform((value) => BigInt(value));
 var dateSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
   const parsed = /* @__PURE__ */ new Date(`${value}T00:00:00Z`);
@@ -65533,9 +65533,9 @@ var statementSummaryInputSchema = external_exports.object({
   month: monthSchema,
   openingBalance: nonNegativeAmountSchema,
   closingBalance: nonNegativeAmountSchema,
-  creditTotal: nonNegativeAmountSchema.default(0n),
+  creditTotal: nonNegativeAmountSchema.default(BigInt(0)),
   creditCount: external_exports.number().int().nonnegative().default(0),
-  debitTotal: nonNegativeAmountSchema.default(0n),
+  debitTotal: nonNegativeAmountSchema.default(BigInt(0)),
   debitCount: external_exports.number().int().nonnegative().default(0)
 });
 var confirmRowSchema = external_exports.object({ ...importRowBase, amount: amountSchema }).refine(
@@ -68620,13 +68620,13 @@ async function getBudgetProgress(userId, month) {
   const spentByCategory = /* @__PURE__ */ new Map();
   for (const group of spentGroups) {
     if (group.categoryId) {
-      spentByCategory.set(group.categoryId, group._sum.amount ?? 0n);
+      spentByCategory.set(group.categoryId, group._sum.amount ?? BigInt(0));
     }
   }
   return budgets.map((budget) => {
-    const spent = spentByCategory.get(budget.categoryId) ?? 0n;
+    const spent = spentByCategory.get(budget.categoryId) ?? BigInt(0);
     const remaining = budget.amount - spent;
-    const percent = budget.amount > 0n ? Math.round(Number(spent * 100n / budget.amount)) : 0;
+    const percent = budget.amount > BigInt(0) ? Math.round(Number(spent * BigInt(100) / budget.amount)) : 0;
     return {
       id: budget.id,
       categoryId: budget.categoryId,
@@ -68799,10 +68799,10 @@ dashboardRouter.get("/summary", validateQuery(dashboardMonthQuerySchema), async 
     },
     _sum: { amount: true }
   });
-  let income = 0n;
-  let expense = 0n;
+  let income = BigInt(0);
+  let expense = BigInt(0);
   for (const group of groups) {
-    const sum = group._sum.amount ?? 0n;
+    const sum = group._sum.amount ?? BigInt(0);
     if (group.type === "INCOME") income = sum;
     else if (group.type === "EXPENSE") expense = sum;
   }
@@ -68838,11 +68838,11 @@ dashboardRouter.get("/categories", validateQuery(dashboardMonthQuerySchema), asy
     prisma.category.findMany({ where: { userId, kind: "EXPENSE" } })
   ]);
   const categoryById = new Map(categories.map((c) => [c.id, c]));
-  const totalExpense = groups.reduce((acc, g) => acc + (g._sum.amount ?? 0n), 0n);
+  const totalExpense = groups.reduce((acc, g) => acc + (g._sum.amount ?? BigInt(0)), BigInt(0));
   const items = groups.map((group) => {
-    const total = group._sum.amount ?? 0n;
+    const total = group._sum.amount ?? BigInt(0);
     const category = group.categoryId ? categoryById.get(group.categoryId) : void 0;
-    const percent = totalExpense > 0n ? Math.round(Number(total * 100n / totalExpense)) : 0;
+    const percent = totalExpense > BigInt(0) ? Math.round(Number(total * BigInt(100) / totalExpense)) : 0;
     return {
       categoryId: group.categoryId,
       categoryName: category?.name ?? "Tanpa kategori",
@@ -68939,7 +68939,7 @@ function toRupiah(token) {
   const cents = Number(match[2]);
   const base = BigInt(match[1]);
   return {
-    value: cents >= 50 ? base + 1n : base,
+    value: cents >= 50 ? base + BigInt(1) : base,
     nonZeroDecimals: cents !== 0,
     hasComma
   };
@@ -69109,8 +69109,8 @@ var BcaSpikeExtractor = class {
         message: "Reconciliation skipped: opening or closing balance not found."
       });
     } else {
-      let credits = 0n;
-      let debits = 0n;
+      let credits = BigInt(0);
+      let debits = BigInt(0);
       for (const row of usable) {
         if (row.amount === null) continue;
         if (row.direction === "CR") credits += row.amount;
@@ -69276,7 +69276,7 @@ importsRouter.post("/parse", parseLimiter, readUpload, async (req, res) => {
     return match?.categoryId ?? null;
   };
   const candidates = extracted.rows.flatMap(
-    (row, index) => row.amount === null || row.amount <= 0n || !dateSchema.safeParse(row.date).success ? [] : [
+    (row, index) => row.amount === null || row.amount <= BigInt(0) || !dateSchema.safeParse(row.date).success ? [] : [
       {
         index,
         accountId,
@@ -69298,9 +69298,9 @@ importsRouter.post("/parse", parseLimiter, readUpload, async (req, res) => {
     const validDate = dateSchema.safeParse(row.date).success;
     const safeDate = validDate ? row.date : safeFallbackDate;
     if (!validDate) issues.push("Tanggal tidak valid atau hilang; periksa sebelum menyimpan.");
-    const zeroAmount = row.amount !== null && row.amount <= 0n;
+    const zeroAmount = row.amount !== null && row.amount <= BigInt(0);
     if (zeroAmount) issues.push("Jumlah harus lebih dari 0 rupiah.");
-    const safeAmount = row.amount !== null && row.amount > 0n ? row.amount.toString() : null;
+    const safeAmount = row.amount !== null && row.amount > BigInt(0) ? row.amount.toString() : null;
     const trimmedDesc = row.description.trim();
     const safeDescription = trimmedDesc.length > 0 ? trimmedDesc.slice(0, 300) : "(Tanpa keterangan)";
     if (trimmedDesc.length === 0) issues.push("Keterangan kosong; lengkapi sebelum menyimpan.");

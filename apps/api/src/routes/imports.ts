@@ -173,7 +173,7 @@ importsRouter.post('/parse', parseLimiter, readUpload, async (req, res) => {
   // Only positive integer-rupiah rows have a fingerprint; zero/non-integer rows
   // become needs-attention rows instead of throwing.
   const candidates = extracted.rows.flatMap((row, index) =>
-    row.amount === null || row.amount <= 0n || !dateSchema.safeParse(row.date).success
+    row.amount === null || row.amount <= BigInt(0) || !dateSchema.safeParse(row.date).success
       ? []
       : [
           {
@@ -201,9 +201,9 @@ importsRouter.post('/parse', parseLimiter, readUpload, async (req, res) => {
     const safeDate = validDate ? row.date : safeFallbackDate;
     if (!validDate) issues.push('Tanggal tidak valid atau hilang; periksa sebelum menyimpan.');
 
-    const zeroAmount = row.amount !== null && row.amount <= 0n;
+    const zeroAmount = row.amount !== null && row.amount <= BigInt(0);
     if (zeroAmount) issues.push('Jumlah harus lebih dari 0 rupiah.');
-    const safeAmount = row.amount !== null && row.amount > 0n ? row.amount.toString() : null;
+    const safeAmount = row.amount !== null && row.amount > BigInt(0) ? row.amount.toString() : null;
 
     const trimmedDesc = row.description.trim();
     const safeDescription = trimmedDesc.length > 0 ? trimmedDesc.slice(0, 300) : '(Tanpa keterangan)';
